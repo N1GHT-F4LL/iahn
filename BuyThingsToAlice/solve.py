@@ -209,7 +209,7 @@ def main():
         print(f"JSESSIONID={jsessionid}")
     print()
     print("[RESULT]")
-    print(match.group(1))
+    print(match.group(0))
 
 
 if __name__ == "__main__":
