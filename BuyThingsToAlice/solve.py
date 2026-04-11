@@ -8,7 +8,7 @@ import requests
 
 
 DEFAULT_GATEWAY = (
-    "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=eyJleHAiOjE3NzU4ODM2NDQsInJvdXRlIjoidGVhbS0xMC0xMS1idXl0aGluZ3N0b2FsaWNlLTE3NzU4ODE4MzUifQ.SMECckKOOjaY6xhz4Z7zo3nyQN2CA5MxJkS2ff4fL2I"
+    "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=eyJleHAiOjE3NzU4ODQxOTUsInJvdXRlIjoidGVhbS0xMC0xMS1idXl0aGluZ3N0b2FsaWNlLTE3NzU4ODIzODMifQ.0NqefW2gubYkdpxdUYogOaIGXqyWOnVeECsYM_F_z6E"
 )
 
 USERNAME = "player1"
@@ -195,8 +195,11 @@ def main():
     if not result.ok:
         raise SystemExit(f"GET /result failed: HTTP {result.status_code}\n{result.text}")
 
-    match = re.search(r"(SecAthon2026\\{[^}]+\\}|FCTF\\{[^}]+\\})", result.text)
+    match = re.search(r'[A-Za-z0-9_]+\{[^}]+\}', result.text)
     if not match:
+        print()
+        print("[RESULT PAGE]")
+        print(result.text)
         raise SystemExit("Could not find a flag in /result")
 
     print()
