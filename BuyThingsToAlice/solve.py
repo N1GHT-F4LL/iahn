@@ -8,9 +8,7 @@ import requests
 
 
 DEFAULT_GATEWAY = (
-    "gateway.sanchoi.iahn.hanoi.vn:30038"
-    "?fctftoken=eyJleHAiOjE3NzU4ODE4MTMsInJvdXRlIjoidGVhbS0xMC0xMS1idXl0aGluZ3N0b2FsaWNlLTE3"
-    "NzU4ODAwMDQifQ.Et0V-HFBihg1lmP2KAeZfZPcx4WAduwgaxw2UP_YBzU"
+    "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=eyJleHAiOjE3NzU4ODM2NDQsInJvdXRlIjoidGVhbS0xMC0xMS1idXl0aGluZ3N0b2FsaWNlLTE3NzU4ODE4MzUifQ.SMECckKOOjaY6xhz4Z7zo3nyQN2CA5MxJkS2ff4fL2I"
 )
 
 USERNAME = "player1"
