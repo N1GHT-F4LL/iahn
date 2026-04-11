@@ -69,18 +69,31 @@ def jpost(session, base_url, path, body=None):
     return expect_json(session.post(f"{base_url}{path}", json=body, timeout=10), f"POST {path}")
 
 
+def raw_post_json(session, base_url, path, body=None):
+    response = session.post(f"{base_url}{path}", json=body, timeout=10)
+    try:
+        data = response.json()
+    except Exception as exc:
+        raise SystemExit(
+            f"POST {path} did not return valid JSON: HTTP {response.status_code}\n{response.text}"
+        ) from exc
+    return response.status_code, data
+
+
 def refund_with_retry(session, base_url, order_id):
-    response = jpost(session, base_url, f"/api/orders/{order_id}/refund")
-    if response.get("success"):
+    status_code, response = raw_post_json(session, base_url, f"/api/orders/{order_id}/refund")
+    if status_code == 200 and response.get("success"):
         return response, 1
 
     attempts = 1
     while True:
         time.sleep(REFUND_RETRY_WAIT)
         attempts += 1
-        response = jpost(session, base_url, f"/api/orders/{order_id}/refund")
-        if response.get("success"):
+        status_code, response = raw_post_json(session, base_url, f"/api/orders/{order_id}/refund")
+        if status_code == 200 and response.get("success"):
             return response, attempts
+        if status_code != 429:
+            raise SystemExit(f"Refund failed: {json.dumps(response, ensure_ascii=True)}")
 
 
 def main():
@@ -112,6 +125,10 @@ def main():
     if not login.get("success"):
         raise SystemExit(f"Login failed: {json.dumps(login, ensure_ascii=True)}")
     log_info(f"Logged in as: {login['user']['username']}")
+    log_info(f"Session cookies after login: {session.cookies.get_dict()}")
+    jsessionid = session.cookies.get("JSESSIONID")
+    if jsessionid:
+        log_info(f"JSESSIONID: {jsessionid}")
 
     log_step(3, "Reset the game to a clean state")
     reset = jpost(session, base_url, "/api/reset")
@@ -182,6 +199,11 @@ def main():
     if not match:
         raise SystemExit("Could not find a flag in /result")
 
+    print()
+    print("[SESSION]")
+    print(json.dumps(session.cookies.get_dict(), ensure_ascii=True))
+    if jsessionid:
+        print(f"JSESSIONID={jsessionid}")
     print()
     print("[RESULT]")
     print(match.group(1))
