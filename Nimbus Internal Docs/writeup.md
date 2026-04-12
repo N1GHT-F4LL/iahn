@@ -1,44 +1,44 @@
 # Nimbus Internal Docs Write-up
 
-## Thong tin challenge
+## Challenge Information
 
-- Ten bai: `Nimbus Internal Docs - Kiem tra kho tai lieu`
-- Loai: Web
-- Muc tieu: doc duoc tai lieu noi bo va lay flag tu service dang chay
+- Challenge name: `Nimbus Internal Docs - Kiem tra kho tai lieu`
+- Category: Web
+- Goal: access internal documents and retrieve the flag from the running service
 - Flag: `FCTF{double_decode_path_traversal_3of5}`
 
-## Tong quan lo hong
+## Vulnerability Overview
 
-Challenge bi loi path traversal do `double decode`.
+This challenge is vulnerable to path traversal caused by a double-decoding issue.
 
-Ung dung kiem tra input `asset` truoc khi decode URL, nhung lai `unquote()` gia tri nay sau do roi moi mo file. Vi vay ta co the gui payload double-encoded de vuot qua bo loc, sau cung bien thanh `../secret/flag.txt` o buoc su dung thuc te.
+The application validates the `asset` parameter before URL-decoding it, but later calls `unquote()` on the same value before opening the file. This allows a double-encoded payload to bypass the filter and eventually become `../secret/flag.txt` at the moment the file is actually accessed.
 
-## Step 1. Khao sat giao dien va endpoint
+## Step 1. Exploring the Interface and Endpoints
 
-Tu de bai va giao dien web, ta co cac endpoint:
+From the challenge description and the web interface, the main endpoints are:
 
 - `GET /`
 - `GET /kb/<slug>`
 - `GET /support/tool?asset=<asset_key>`
 - `GET /support/raw?asset=<asset_key>`
 
-Trang `Support Attachment Preview` cho biet:
+The `Support Attachment Preview` page mentions:
 
-- chi chap nhan `relative asset key`
-- ho tro `legacy URL-encoded values`
+- only `relative asset key` values are accepted
+- `legacy URL-encoded values` are supported
 
-Bai `Billing Service Release Note` co dong:
+The article `Billing Service Release Note` also contains this line:
 
 ```text
 Migrated old archive connector to support legacy URL-encoded asset keys.
 Security hardening review is still pending for legacy decode compatibility mode.
 ```
 
-Day la dau hieu rat ro rang cho mot bug lien quan toi URL decode va path handling.
+This is a strong hint that the bug is related to URL decoding and unsafe path handling.
 
-## Step 2. Thu path traversal thong thuong
+## Step 2. Testing Normal Path Traversal
 
-Thu cac payload co ban:
+We first try basic traversal payloads:
 
 ```text
 ../flag.txt
@@ -46,61 +46,61 @@ Thu cac payload co ban:
 kb/../../flag.txt
 ```
 
-Ket qua deu bi chan:
+All of them are blocked with:
 
 ```text
 blocked by path policy
 ```
 
-Nghia la server co kiem tra `..`, nhung chua chac da kiem tra dung thoi diem.
+That means the server is checking for traversal patterns such as `..`, but not necessarily at the correct stage of processing.
 
-## Step 3. Thu bypass bang double URL encoding
+## Step 3. Bypassing the Filter with Double URL Encoding
 
-Payload khai thac:
+The working payload is:
 
 ```text
 %252e%252e%252fsecret%252fflag.txt
 ```
 
-Qua trinh bien doi:
+Its transformation looks like this:
 
 ```text
-Input ban dau:
+Original input:
 %252e%252e%252fsecret%252fflag.txt
 
-Sau lan decode thu nhat:
+After the first decode:
 %2e%2e%2fsecret%2fflag.txt
 
-Sau lan decode thu hai:
+After the second decode:
 ../secret/flag.txt
 ```
 
-Y nghia:
+What this means:
 
-- bo loc kiem tra tren gia tri chua decode het, nen khong thay chuoi `..`
-- den luc `unquote()` trong app chay, payload moi bien thanh path traversal that su
+- the filter inspects a value that has not been fully decoded yet, so it does not see `..`
+- by the time `unquote()` is applied inside the application, the payload becomes a real traversal path
 
-Neu file dang doc nam duoi `PUBLIC_DIR = /app/public`, thi:
+If the file access starts from `PUBLIC_DIR = /app/public`, then:
 
 ```text
 ../secret/flag.txt
 ```
 
-se tro thanh:
+resolves to:
 
 ```text
 /app/secret/flag.txt
 ```
 
-## Step 4. Xac nhan bang cach doc source code
+## Step 4. Confirming the Bug by Reading the Source Code
 
-Sau khi co path traversal, co the doc source cua app. Vi du:
+Once traversal is available, we can read the application source. For example:
 
 ```text
 /support/tool?asset=%252e%252e%252fapp.py
 ```
 
-Doan code quan trong:
+The relevant code is:
 
 ```python
 def render_asset_preview(raw_asset: str) -> tuple[int, str]:
@@ -114,103 +114,103 @@ def render_asset_preview(raw_asset: str) -> tuple[int, str]:
         return 200, handle.read()
 ```
 
-Phan tich:
+Analysis:
 
-1. `raw_asset` duoc check truoc
-2. `decoded_asset = unquote(raw_asset)` duoc thuc hien sau
-3. file duoc mo tu gia tri da decode
+1. `raw_asset` is validated first
+2. `decoded_asset = unquote(raw_asset)` happens afterward
+3. the file is opened using the decoded value
 
-Day chinh la loi `check-use mismatch`:
+This is a classic check-use mismatch:
 
-- check mot gia tri
-- nhung lai su dung mot gia tri khac sau khi decode
+- one value is checked
+- another value is used after decoding
 
-## Step 5. Xac dinh vi tri file flag
+## Step 5. Locating the Flag File
 
-Sau khi da doc duoc source, co the tiep tuc traverse cac file noi bo. Trong challenge nay, file flag nam tai:
+After reading the source, we can continue traversing internal files. In this challenge, the flag is stored at:
 
 ```text
 ../secret/flag.txt
 ```
 
-Payload cuoi cung:
+The final payload is:
 
 ```text
 /support/tool?asset=%252e%252e%252fsecret%252fflag.txt
 ```
 
-Ket qua:
+The response contains:
 
 ```text
 FCTF{double_decode_path_traversal_3of5}
 ```
 
-## Step 6. Script khai thac
+## Step 6. Exploit Script
 
-Script da duoc viet tai:
+The exploit script is available here:
 
 - [solve.py](</d:/ctf/iahn/Nimbus Internal Docs/solve.py>)
 
-Script log ro tung buoc:
+The script logs the following steps:
 
-1. parse gateway
-2. giai thich double decode
-3. bootstrap session qua gateway
-4. gui payload traversal
-5. parse preview va lay flag
+1. parse the gateway
+2. explain the double-decoding behavior
+3. bootstrap the session through the gateway
+4. send the traversal payload
+5. parse the preview and extract the flag
 
-Chay script:
+Run it with:
 
 ```powershell
 cd "d:\ctf\iahn\Nimbus Internal Docs"
 python solve.py
 ```
 
-Neu token thay doi:
+If the token changes:
 
 ```powershell
 python solve.py --gateway "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=..."
 ```
 
-## Step 7. Tai sao `/support/raw` va `/support/tool` deu dinh?
+## Step 7. Why Both `/support/raw` and `/support/tool` Are Vulnerable
 
-Ca hai endpoint deu goi chung:
+Both endpoints call the same helper:
 
 ```python
 render_asset_preview(asset)
 ```
 
-Nen ve ban chat, bug nam trong ham xu ly file chung. Su khac nhau chi la cach hien thi ket qua:
+So the bug exists in the shared file-handling logic. The only difference is how the result is displayed:
 
-- `/support/raw` tra plain text
-- `/support/tool` render qua HTML template
+- `/support/raw` returns plain text
+- `/support/tool` renders the result inside an HTML template
 
-## Step 8. Nguyen nhan goc re
+## Step 8. Root Cause
 
-Van de khong phai chi la co `..` hay khong, ma la thu tu xu ly:
+The issue is not just whether `..` appears in the input, but when the validation happens:
 
-- kiem tra input tho
-- decode sau
-- mo file tu du lieu da decode
+- validate raw input
+- decode later
+- open the file using the decoded value
 
-Khi he thong ho tro legacy encoded input, kieu check nhu:
+When a system supports legacy encoded input, a check like:
 
 ```python
 ".." in raw_asset
 ```
 
-la khong du.
+is not enough.
 
-## Step 9. Cach fix
+## Step 9. How to Fix It
 
-Huong fix an toan:
+A safer approach is:
 
-1. decode dung mot lan
-2. normalize path
-3. doi sang absolute path
-4. xac minh path cuoi cung van nam trong thu muc cho phep
+1. decode exactly once
+2. normalize the path
+3. convert it to an absolute path
+4. verify that the final path still stays inside the allowed directory
 
-Vi du:
+For example:
 
 ```python
 decoded_asset = unquote(raw_asset)
@@ -222,24 +222,24 @@ if not target_path.startswith(public_root + os.sep):
     abort(403)
 ```
 
-Ngoai ra:
+Additionally:
 
-- nen tu choi duong dan tuyet doi
-- nen tu choi separator la bien the la
-- khong nen dua vao blacklist don gian nhu `".." in input"`
+- reject absolute paths
+- reject alternative path separator tricks
+- do not rely on a simple blacklist such as `".." in input`
 
-## Ket luan
+## Conclusion
 
-Day la mot bai path traversal kha dien hinh, nhung co them twist la `double URL decoding`.
+This was a fairly classic path traversal challenge, with the main twist being double URL decoding.
 
-Y tuong quan trong nhat:
+The key idea was:
 
-1. nhin clue `legacy URL-encoded values`
-2. nghi den check-truoc-decode-sau
-3. dung payload double-encoded de vuot qua bo loc
-4. doc file noi bo va lay flag
+1. notice the clue about `legacy URL-encoded values`
+2. suspect a validate-before-decode bug
+3. use a double-encoded traversal payload to bypass the filter
+4. read internal files and retrieve the flag
 
-Flag cuoi cung:
+Final flag:
 
 ```text
 FCTF{double_decode_path_traversal_3of5}
