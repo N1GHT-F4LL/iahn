@@ -5,9 +5,7 @@ import requests
 
 
 DEFAULT_GATEWAY = (
-    "gateway.sanchoi.iahn.hanoi.vn:30038"
-    "?fctftoken=eyJleHAiOjE3NzU4ODE0OTIsInJvdXRlIjoidGVhbS0xMC0xNi1ub3RlLXZhdWx0LTE3NzU4"
-    "Nzk2ODMifQ.7AT3nAY4lxFMmbzNnjcf_f662B38YtocxK0uPYljEU4"
+    "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=<replace-me>"
 )
 
 

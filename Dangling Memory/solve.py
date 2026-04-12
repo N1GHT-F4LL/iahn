@@ -7,8 +7,7 @@ import time
 DEFAULT_HOST = "gateway.sanchoi.iahn.hanoi.vn"
 DEFAULT_PORT = 30037
 DEFAULT_TOKEN = (
-    "eyJleHAiOjE3NzU4ODc2MTMsInJvdXRlIjoidGVhbS0xMC0xMi1kYW5nbGluZy1tZW1vcnkt"
-    "MTc3NTg4NTgwMyJ9.oVdkRszXO8BLR8wTsUQ18etXXqIUeno_tskxy6O9Mzo"
+    "<replace-me>"
 )
 
 

