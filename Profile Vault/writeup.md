@@ -142,7 +142,7 @@ Because the malicious object injected a `flag` field into the returned dictionar
 
 The exploit script is available here:
 
-- [solve.py](</d:/ctf/iahn/Profile Vault/solve.py>)
+- `solve.py`
 
 Its workflow is:
 
@@ -156,7 +156,6 @@ Its workflow is:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Profile Vault"
 python solve.py
 ```
 

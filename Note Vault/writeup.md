@@ -182,12 +182,11 @@ Useful payloads used during exploitation:
 
 A step-by-step exploit script is included here:
 
-- [solve.py](</d:/ctf/iahn/Note Vault/solve.py>)
+- `solve.py`
 
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Note Vault"
 python solve.py
 ```
 

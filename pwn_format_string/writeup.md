@@ -115,7 +115,7 @@ FLAG{fmt_str_leak_stack_vibe_999}
 
 The exploit script is available here:
 
-- [solve.py](</d:/ctf/iahn/pwn_format_string/solve.py>)
+- `solve.py`
 
 Its workflow is:
 
@@ -129,7 +129,6 @@ Its workflow is:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\pwn_format_string"
 python solve.py
 ```
 

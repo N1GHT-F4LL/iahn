@@ -262,12 +262,11 @@ In the successful run:
 
 A step-by-step exploit script is included here:
 
-- [solve.py](</d:/ctf/iahn/BuyThingsToAlice/solve.py>)
+- `solve.py`
 
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\BuyThingsToAlice"
 python solve.py
 ```
 

@@ -152,14 +152,13 @@ These all produce MD5 hashes of the form:
 
 The helper script is available here:
 
-- [solve.py](</d:/ctf/iahn/Type_Juggling/solve.py>)
+- `solve.py`
 
 It prints several known MD5 magic-hash candidates together with their digests so you can quickly choose a working payload.
 
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Type_Juggling"
 python solve.py
 ```
 

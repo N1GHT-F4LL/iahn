@@ -185,7 +185,7 @@ rather than relying only on the username.
 
 The exploit script is available here:
 
-- [solve.py](</d:/ctf/iahn/Auth Gateway - none means all/solve.py>)
+- `solve.py`
 
 The script clearly follows these steps:
 
@@ -198,7 +198,6 @@ The script clearly follows these steps:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Auth Gateway - none means all"
 python solve.py
 ```
 

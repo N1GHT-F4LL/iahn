@@ -296,7 +296,7 @@ That flips the Session from `guest` to `admin`.
 
 The complete automation script is in:
 
-- [solve.py](/d:/ctf/iahn/Dangling Memory/solve.py)
+- `solve.py`
 
 It performs the following steps:
 

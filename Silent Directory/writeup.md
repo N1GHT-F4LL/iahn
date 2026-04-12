@@ -214,7 +214,7 @@ It is slower than direct SQLi, but still fully capable of extracting sensitive d
 
 The exploit script is available here:
 
-- [solve.py](</d:/ctf/iahn/Silent Directory/solve.py>)
+- `solve.py`
 
 The script performs these steps:
 
@@ -226,7 +226,6 @@ The script performs these steps:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Silent Directory"
 python solve.py
 ```
 

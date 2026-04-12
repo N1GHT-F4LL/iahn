@@ -149,7 +149,7 @@ FCTF{double_decode_path_traversal_3of5}
 
 The exploit script is available here:
 
-- [solve.py](</d:/ctf/iahn/Nimbus Internal Docs/solve.py>)
+- `solve.py`
 
 The script logs the following steps:
 
@@ -162,7 +162,6 @@ The script logs the following steps:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\Nimbus Internal Docs"
 python solve.py
 ```
 

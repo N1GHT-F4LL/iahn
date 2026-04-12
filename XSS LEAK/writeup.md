@@ -137,7 +137,7 @@ So even if we cannot access `/admin` directly, the admin browser can access it o
 
 The helper script is available here:
 
-- [solve.py](</d:/ctf/iahn/XSS LEAK/solve.py>)
+- `solve.py`
 
 It generates three payload variants:
 
@@ -148,7 +148,6 @@ It generates three payload variants:
 Run it with:
 
 ```powershell
-cd "d:\ctf\iahn\XSS LEAK"
 python solve.py "https://webhook.site/<your-id>"
 ```
 
